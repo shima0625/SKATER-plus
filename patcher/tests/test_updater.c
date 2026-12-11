@@ -10,6 +10,7 @@
 #include <unistd.h>
 #include "sha256.h"
 #include "updater.h"
+#include "update_manifest.h"
 
 struct TestCurl {
     char url[256]; void *user;
@@ -60,7 +61,7 @@ CURLcode curl_easy_perform(CURL *c) {
     if (c->head) {
         assert(!c->follow && !strcmp(c->url,"https://github.com/shima0625/SKATER-plus/releases/latest"));
         const char *version=strchr(metadata,'\n');
-        char tag[32]="0.1.2";
+        char tag[32]="9.9.9";
         if (version && strchr(++version,'\n')) {
             size_t n=(size_t)(strchr(version,'\n')-version); assert(n<sizeof(tag)); memcpy(tag,version,n); tag[n]=0;
         }
@@ -70,7 +71,7 @@ CURLcode curl_easy_perform(CURL *c) {
     }
     assert(c->follow); c->status=200;
     const char *data=strstr(c->url,"update.txt")?metadata:executable;
-    if (!strstr(c->url,"update.txt")) assert(strstr(c->url,"/download/v0.1.2/skater-plus-patcher."));
+    if (!strstr(c->url,"update.txt")) assert(strstr(c->url,"/download/v9.9.9/skater-plus-patcher."));
     size_t n=strlen(data); return c->write((char *)data,1,n,c->user)==n?0:23;
 }
 struct TestMulti { CURL *easy; CURLMsg message; bool polled; };
@@ -114,7 +115,7 @@ Result FSUSER_OpenFileDirectly(Handle *out,unsigned a,const char *b,const char *
     source=fopen("sdmc:/3ds/skater-plus-patcher/update.tmp","rb"); *out=source?1:0; return source?0:-1;
 }
 Result AM_GetCiaFileInfo(unsigned type,AM_TitleInfo *out,Handle h) {
-    (void)type;(void)h; out->titleID=bad_title?1:UINT64_C(0x000400000F5A5400); out->version=bad_version?19:18; return 0;
+    (void)type;(void)h; out->titleID=bad_title?1:UINT64_C(0x000400000F5A5400); out->version=bad_version?9368:9369; return 0;
 }
 Result AM_StartCiaInstall(unsigned type,Handle *out) { (void)type; *out=2; started++; return 0; }
 Result AM_FinishCiaInstall(Handle h) { (void)h; if (fail_finish) return -1; finished++; return 0; }
@@ -129,11 +130,12 @@ Result FSFILE_Write(Handle h,u32 *n,u64 off,const void *buf,u32 count,unsigned f
 }
 void FSFILE_Close(Handle h) { (void)h; fclose(source); source=NULL; }
 
-static void manifest(size_t size) {
+static void manifest_version(size_t size,const char *version) {
     u8 digest[32]; sha256_buffer(executable,strlen(executable),digest);
     char hash[65]; for (unsigned i=0;i<32;i++) snprintf(hash+i*2,3,"%02x",digest[i]);
-    snprintf(metadata,sizeof(metadata),"SKATER-UPDATE-1\n0.1.2\ncia %zu %s\n3dsx %zu %s\n",size,hash,size,hash);
+    snprintf(metadata,sizeof(metadata),"SKATER-UPDATE-1\n%s\ncia %zu %s\n3dsx %zu %s\n",version,size,hash,size,hash);
 }
+static void manifest(size_t size) { manifest_version(size,"9.9.9"); }
 static void put(const char *path,const char *text) {
     FILE *f=fopen(path,"wb"); assert(f); assert(fwrite(text,1,strlen(text),f)==strlen(text)); assert(!fclose(f));
 }
@@ -166,15 +168,15 @@ int main(void) {
     fail_network=true; assert(!updater_check(path)); fail_network=false;
     strcpy(metadata,"broken"); before=requests; assert(!updater_check(path)); assert(requests==before+2);
     response_status=404; before=requests; assert(!updater_check(path)); assert(requests==before+1); response_status=200;
-    manifest(strlen(executable)); strstr(metadata,"0.1.2")[4]='1'; before=requests;
+    manifest_version(strlen(executable),SKATER_VERSION); before=requests;
     assert(!updater_check(path)); assert(requests==before+1);
-    manifest(strlen(executable)); strstr(metadata,"0.1.2")[4]='0'; before=requests;
+    manifest_version(strlen(executable),"0.0.0"); before=requests;
     assert(!updater_check(path)); assert(requests==before+1);
     assert(global_cleanup==18 && socket_cleanup==18);
     manifest(strlen(executable));
     override_redirect="https://other.test/releases/tag/v9.9.9"; before=requests;
     assert(!updater_check(path)); assert(requests==before+1);
-    override_redirect="https://github.com/shima0625/SKATER-plus/releases/tag/v0.1.2-beta"; before=requests;
+    override_redirect="https://github.com/shima0625/SKATER-plus/releases/tag/v9.9.9-beta"; before=requests;
     assert(!updater_check(path)); assert(requests==before+1); override_redirect=NULL;
     assert(global_cleanup==20 && socket_cleanup==20);
     puts("PASS updater: 20 scenarios including one-request current-version checks, no redirect following and wrong-tag rejection (network/AM mocks)"); return 0;

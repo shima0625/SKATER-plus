@@ -171,7 +171,8 @@ ecdhe_send_hook:
     adds    r1, r2, r1
     bl      fn_BN_bn2bin
 
-    /* Generate a valid scalar and calculate public point/shared secret. */
+    /* Bound retries so a persistent ECDH failure can leave this worker. */
+    movs    r7, #8
 3:
     mov     r0, sp
     adds    r0, #0xff
@@ -194,7 +195,11 @@ ecdhe_send_hook:
     adds    r3, #0x61             /* shared secret: sp+0x160 */
     bl      payload_ecdh
     cmp     r0, #0
-    beq     3b
+    bne     5f
+    subs    r7, #1
+    bne     3b
+    b       89f
+5:
 
     /* Existing method callback derives/stores the TLS master secret. */
     ldr     r0, [r5, #8]

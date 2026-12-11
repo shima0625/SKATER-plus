@@ -204,8 +204,14 @@ int pxi_romfs_read_file(const char *path,u8 **data,size_t *size) {
     size_t length=(size_t)entry->dataSize;
     u8 *buffer=malloc(length ? length : 1);
     if (!buffer) return -2;
-    if (length && (length>UINT32_MAX || !read_romfs_exact((u64)ctx.header.fileDataOff+entry->dataOff,buffer,(u32)length))) {
-        free(buffer); return -1;
+    if (length>UINT32_MAX) { free(buffer); return -1; }
+    for (size_t pos=0;pos<length;) {
+        u32 chunk=(u32)(length-pos);
+        if (chunk>0x4000) chunk=0x4000;
+        if (!read_romfs_exact((u64)ctx.header.fileDataOff+entry->dataOff+pos,buffer+pos,chunk)) {
+            free(buffer); return -1;
+        }
+        pos+=chunk;
     }
     *data=buffer; *size=length;
     return 0;

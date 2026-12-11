@@ -26,3 +26,5 @@ software. Those projects are not included as source dependencies and do not
 endorse SKATER+. Nintendo stock files are not included in this repository.
 
 - **curl 8.4.0** and **zlib 1.3.1** — used by the HTTPS updater through devkitPro portlibs. Their license texts are embedded under `patcher/romfs/licenses/`. The updater uses the pinned Mozilla CA snapshot for certificate verification.
+
+- **GoogleFix** — compatibility polyfills adapted from [victorlobe/GoogleFix-Tweak](https://github.com/victorlobe/GoogleFix-Tweak) under MIT. The complete license is in `payload/googlefix-modes/LICENSE` and is bundled as `licenses/GoogleFix-LICENSE.txt`.

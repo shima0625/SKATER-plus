@@ -78,3 +78,14 @@ this build process does not upload or publish them.
 The updater uses curl 8.4+ with Mbed TLS. The committed updater CA bundle contains eight roots selected from the pinned Mozilla snapshot; regenerate it with `python scripts/build_updater_ca.py`. `package_releases.py` generates CIA/3DSX files and `update.txt`, which binds their sizes and SHA-256 digests to the version. Attach all three to the same release tag.
 
 The packager checks the actual CIA ticket and TMD versions. Older Project_CTR makerom builds have a `VER_MAJOR`/`VER_MINOR` name collision: apply `scripts/makerom-version.patch` in the makerom source directory and rebuild the tool if this check fails. A failed version check must not be bypassed.
+
+## GoogleFix settings and search redirect
+
+Place the supported stock `webkit.cro` and `webkit.cro.lex` in `input/`, together with `JPN.code.bin`, `oss.cro`, and `static.crr`. After generating the TLS assets, run:
+
+```text
+python scripts/build_search_redirect.py
+python scripts/build_google_modes.py
+```
+
+The first script generates ios7lite and the HOME guard. The second builds the three pinned WebKit/CRR settings from `payload/googlefix-modes/`, verifies their hashes, and writes compressed WebKit deltas to `patcher/romfs/assets/`. Add the ARM compiler to PATH before running these scripts. Rebuild the patcher after regenerating assets.

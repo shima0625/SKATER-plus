@@ -1,0 +1,6 @@
+payload/googlefix-modes/** text eol=lf
+payload/search-redirect/** text eol=lf
+*.ips -text
+*.delta -text
+*.crr -text
+patcher/romfs/assets/rootca.append -text

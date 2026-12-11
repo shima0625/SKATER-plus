@@ -1,0 +1,23 @@
+[
+  {
+    "mode": 0,
+    "name": "current",
+    "packed_sha": "666ff520efdd04cea3223f88da3e9c7783f44cd14dd510bf449400b913b997cb",
+    "raw_sha": "f326ebe0b8b76a93f3faa58f840c4a902546ba72e32dabc168dab267b36c0a3c",
+    "crr_sha": "62d624281e6ad28f9a66be66d195f1bd99c6170db6d737229ea93ca809888bef"
+  },
+  {
+    "mode": 1,
+    "name": "exclude-accounts",
+    "packed_sha": "86354f67b4eb85ffd7e2c399684b53cc126c27c77b9ac8a8bc5abeac9cbd20ab",
+    "raw_sha": "f4387cde77e186d349d2c73dc27dc4f622df7cf9228eacf433a29687997159a9",
+    "crr_sha": "c3f62b83264504d8cf3141593bfdff309161752ebea60368624c0f6c97598db9"
+  },
+  {
+    "mode": 2,
+    "name": "include-accounts",
+    "packed_sha": "c1c28d1b68dc13c76929a6560c08bda4d730e7d284172bd23016fd2a743493dc",
+    "raw_sha": "33798fd236b7805c7ff28af63ecaf6115ab42d8096e0976822444005e02790a3",
+    "crr_sha": "3f8c04576e70a75b43ae5668eb7fdffc7dfe0ef0c9b7fa73fc25b48f7cd96d04"
+  }
+]

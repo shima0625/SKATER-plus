@@ -19,3 +19,5 @@ SKATER+はLuma3DS、OpenSSL、Nintendo 3DSシステムと相互運用します�
 本リポジトリに含めません。
 
 - **curl 8.4.0**と**zlib 1.3.1** — devkitPro portlibs経由でHTTPS更新に使用。ライセンス全文を`patcher/romfs/licenses/`に同梱しています。更新時の証明書検証には固定したMozilla CA一覧を使います。
+
+- **GoogleFix** — [victorlobe/GoogleFix-Tweak](https://github.com/victorlobe/GoogleFix-Tweak)の互換性補完をMITライセンスで使用しています。ライセンス全文は`payload/googlefix-modes/LICENSE`にあり、配布物にも`licenses/GoogleFix-LICENSE.txt`として同梱します。

@@ -5,7 +5,7 @@
 SKATER+ adds TLS 1.2, root certificates, and website compatibility fixes to the New Nintendo 3DS Internet Browser. Luma3DS loads the patch from the SD card when the browser starts.
 
 > [!CAUTION]
-> **Most of the code and documentation were created with generative AI assistance.**
+> **This project is developed through "vibe coding": asking generative AI to generate and modify code. The code and documentation include AI-generated content.**
 
 ## Download
 
@@ -23,11 +23,27 @@ SKATER+ adds TLS 1.2, root certificates, and website compatibility fixes to the 
 - iOS 7-era mobile Safari user agent and HTTPS Google search.
 - Japanese first-run setup fix, confirmed on hardware with unmodified save data.
 
-Google treats the stock iOS 6 user agent as unsupported. Search was confirmed while signed in with the patched iOS 7-era user agent.
+Search submitted from Google pages is redirected to the same URL format as the browser search box. Enable "Request Mobile Sites" when using Google. Wait for the login page to finish loading before selecting an account. See the [v0.2.0 release notes](RELEASE_NOTES.md).
+
+## GoogleFix settings
+
+Press A in the patcher to choose a GoogleFix setting. Use UP/DOWN to select, then A to apply. The main menu shows the installed setting.
+
+| Setting | Usage |
+| --- | --- |
+| Off | A switch-back option when search keeps working after using GoogleFix. |
+| Accounts excluded | **Recommended.** Applies compatibility polyfills to Google pages while excluding accounts login domains. |
+| Accounts included | Also applies polyfills to login pages. Login may be refused; wait for the page to finish loading and try again. After one successful login, switch to Accounts excluded or Off. |
+
+Wait for login pages to finish loading before selecting an account. Switching settings preserves cookies. Clearing cookies may stop signed-out search from working. If this happens, enable GoogleFix and check search after signing in and out.
+
+With no WebKit replacement, the menu shows `Off`. An unrecognized replacement shows `Unknown`. Either state allows you to select and apply a setting with A. Display detection reads only the first 128 bytes; installation verifies the complete input and generated files.
+
+On a Japanese New Nintendo 3DS, Accounts excluded allowed login after page loading and signed-out search. Accounts included refused login three times before succeeding on the fourth attempt. After signing out and switching to Off, signed-out search continued to work.
 
 ## How it works
 
-`code.ips` changes the browser's crypto module filename, user agent, Google search URL, and Japanese first-run registration. Luma3DS loads the patched OpenSSL module `os2.cro.lex` and its module identity file, `tlsfix.crr`.
+`code.ips` changes the browser's crypto module filename, user agent, Google search URL, and Japanese first-run registration and a HOME-exit callback guard. Luma3DS loads the patched OpenSSL module `os2.cro.lex` and its module identity file, `tlsfix.crr`.
 
 The browser's OpenSSL 1.0.2 module handles TLS. Mbed TLS supplies P-256/P-384 public-key parsing and ECDSA signature verification. The added certificate authorities are stored in `rootca.pem`.
 
@@ -83,14 +99,15 @@ Press <kbd>Select</kbd> to check again.
 An unavailable network does not prevent normal patch installation.
 
 After updating, exit and reopen the patcher. If an older browser patch is
-installed, press <kbd>A</kbd> to update it directly. Registered extra certificates
-are preserved, and recognized older layouts are migrated automatically.
+installed, press <kbd>A</kbd> to select a GoogleFix setting and update it directly. Registered extra certificates and cookies are preserved.
 CIA updates replace the installed patcher; 3DSX updates replace its HBL launch
 path after download verification. The first upgrade from v0.1.0 must be installed manually.
 
-On JPN hardware, the startup update check took 1.62 seconds. Applying the patch with SD writes took 5.19 seconds, and reapplying an unchanged patch took 2.42 seconds.
+On JPN hardware with v0.1.1, the startup update check took 1.62 seconds. Applying the patch with SD writes took 5.19 seconds, and reapplying an unchanged patch took 2.42 seconds.
 
 ## TLS performance
+
+The following measurements compare v0.1.0 (before optimization) and v0.1.1 (after optimization).
 
 ### Certificate verification
 
@@ -133,6 +150,6 @@ Include your console model and region, system and Luma3DS versions, browser titl
 
 ## Credits and license
 
-Thanks to Luma3DS, OpenSSL, Mbed TLS, micro-ecc, and the 3DS reverse-engineering
+Thanks to Luma3DS, OpenSSL, Mbed TLS, micro-ecc, GoogleFix, and the 3DS reverse-engineering
 community. Original code is MIT licensed. Third-party terms are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

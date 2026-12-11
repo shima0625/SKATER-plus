@@ -14,6 +14,7 @@
 #include "updater.h"
 #include "update_manifest.h"
 #include "update_roots.h"
+#include "google_modes.h"
 
 #define PATCHER_TITLE_ID UINT64_C(0x000400000F5A5400)
 #define PATCHER_BUILD SKATER_VERSION
@@ -49,7 +50,7 @@ static const u8 legacy_target_raw_sha[32]={0xeb,0xec,0xae,0x61,0x02,0xc5,0x21,0x
 static const u8 previous_target_raw_sha[32]={0x03,0xbe,0x55,0x74,0xd6,0x1b,0xf5,0x3b,0x5a,0xac,0xc7,0x28,0x50,0xd9,0x5f,0x60,0x0d,0xc6,0x8e,0x97,0xf5,0x01,0xa9,0xb7,0x2a,0xe8,0x83,0xa3,0x68,0xeb,0xe2,0x5a};
 static const u8 certfast_target_raw_sha[32]={0x0e,0xbe,0xc4,0xb3,0x4e,0x28,0x17,0x9b,0x70,0xae,0xa2,0x3e,0xb3,0x61,0xde,0xe3,0x76,0x0f,0x82,0xc1,0x48,0x2c,0xb3,0xf1,0x4d,0xbe,0x6b,0x69,0x60,0x04,0x8a,0xda};
 static const u8 ecdhfast_target_raw_sha[32]={0xd5,0xe9,0x2f,0xfa,0x2a,0xdd,0xdd,0xab,0x86,0xe9,0x57,0x7c,0xb3,0x75,0x1e,0x35,0x9c,0xa5,0x64,0x6b,0x93,0xa6,0xd2,0x7e,0xd3,0x7a,0xa5,0xfb,0x41,0x7c,0xcb,0xfe};
-static const u8 target_raw_sha[32]={0xea,0x80,0xe6,0x8d,0x35,0xa6,0x69,0xd3,0xbc,0x44,0xfe,0xe6,0xf8,0x8d,0x4a,0x1c,0xb9,0xc5,0x52,0x48,0xaa,0x81,0xc2,0xb1,0xd1,0x12,0x5d,0x8a,0x1f,0xa1,0x7b,0x4a};
+static const u8 target_raw_sha[32]={0xa2,0x0b,0xe5,0xf1,0x0c,0x4e,0xe9,0xf7,0x78,0x67,0x62,0xb4,0x06,0xc9,0xe2,0x40,0x06,0x16,0x6f,0x90,0x61,0x06,0x8f,0x1e,0xe9,0xb5,0xc0,0xaa,0xdc,0xfc,0x2a,0x9e};
 static const u8 stock_root_sha[32]={0x3d,0x7e,0x05,0x3f,0xb7,0xb8,0xad,0x42,0x5a,0xb7,0xc0,0xae,0x45,0x23,0xb8,0x37,0x16,0x3c,0xa9,0xd4,0x36,0xf8,0xbf,0xe4,0x3c,0x8f,0xe7,0x30,0x63,0x6d,0x04,0xe2};
 static const u8 legacy_target_root_sha[32]={0x77,0xd8,0xb6,0x98,0x54,0x42,0xf7,0x4b,0xda,0xd3,0x65,0x5f,0xd1,0x6d,0x87,0x1b,0xaf,0xc0,0x24,0x0a,0xb4,0xcf,0x0b,0x29,0x02,0xf1,0xe0,0x89,0xfc,0xeb,0x68,0x65};
 static const u8 target_root_sha[32]={0x35,0xbe,0x1b,0xeb,0x9a,0xc3,0xb1,0x7f,0x12,0x8c,0x16,0x79,0x2d,0xae,0x3c,0xe0,0xfb,0xe0,0x23,0x0a,0x7c,0x8a,0xa2,0xd4,0x7e,0x50,0x00,0x84,0xf4,0xf7,0xe7,0xf0};
@@ -61,14 +62,27 @@ static const u8 fixed_crr_identities[96]={
     0xef,0x7d,0x94,0xed,0x9b,0x64,0xb1,0x6a,0x30,0x47,0xd4,0x61,0x64,0x5c,0xce,0x45,0x0c,0x5f,0x62,0x41,0x87,0xb9,0x58,0x52,0x63,0x6e,0x0b,0x02,0x78,0x68,0x2c,0x8e,
     0xf5,0x02,0x94,0x9c,0x4a,0x9a,0xa6,0x08,0xec,0x23,0x40,0xed,0x2e,0xa5,0x5a,0x08,0x9e,0xac,0x08,0xca,0xef,0x7d,0x2e,0xfe,0x17,0x00,0x64,0x36,0xa4,0x09,0x0f,0x78,
 };
-static const u8 legacy_code_sha[4][32]={
-    {0x7f,0x61,0xc7,0x54,0x75,0x71,0x92,0xd2,0x42,0x22,0x8e,0x71,0xd9,0x32,0xfd,0x60,0xc5,0xc3,0x33,0x25,0x34,0x1f,0x6c,0x0e,0x1f,0xa5,0xf1,0xb2,0xe8,0x51,0xac,0x7a},
-    {0x1d,0x9a,0xd1,0x10,0x6d,0xf8,0xfd,0xb5,0xa0,0xdc,0xb7,0xf8,0x21,0xf3,0x82,0x2c,0x1b,0x2b,0x4a,0x74,0xee,0x08,0x3b,0xa9,0xb4,0x72,0xb1,0x49,0xaf,0x1c,0xb6,0xe3},
-    {0x1b,0xbf,0xf5,0x2d,0x75,0x0f,0x58,0x13,0x63,0xfa,0xa6,0xd0,0x40,0xa2,0x98,0xe8,0x75,0x88,0xbb,0x44,0x56,0x40,0x8e,0x0d,0xc0,0x6b,0x80,0x0f,0xfa,0x1a,0x87,0x05},
-    {0xd2,0x70,0x0a,0x6f,0xe9,0xd5,0xe9,0xe8,0xb9,0x74,0x22,0x23,0x26,0x8e,0xc2,0x4f,0xfe,0x2b,0x26,0x3b,0x1b,0xe9,0xe9,0xf2,0xe3,0x5c,0xf0,0xaa,0xba,0xe4,0x9a,0xed},
-};
 
-enum { FILE_CODE, FILE_CRO, FILE_CRR, FILE_ROOTS, FILE_COUNT };
+enum { FILE_CODE, FILE_CRO, FILE_CRR, FILE_ROOTS, FILE_WEBKIT, FILE_COUNT };
+static const u8 google_webkit_sha[32]={0x90,0xb8,0xbd,0x9b,0xe9,0x05,0xca,0x21,0x65,0x4a,0x30,0xd1,0xdd,0x41,0xf9,0x53,0x06,0xc2,0xea,0x51,0x92,0x23,0x35,0x02,0xb0,0xcc,0x71,0xb9,0x17,0x23,0xb2,0x42};
+static const u8 google_stock_webkit_packed_sha[32]={0x4e,0xfa,0xc6,0xd2,0xbd,0x27,0xc5,0xc7,0x07,0x7f,0x4e,0x58,0x18,0xbd,0x5a,0xbc,0xe1,0x7d,0x00,0x67,0x80,0xb6,0xad,0xc4,0x6f,0x0e,0x31,0x75,0x64,0x1c,0x21,0x0f};
+static const u8 previous_google_webkit_packed_sha[32]={0x2a,0xff,0x29,0xf7,0x0d,0x21,0x72,0x60,0xa2,0x34,0x84,0x34,0x07,0x79,0x13,0x72,0xd3,0x89,0xf2,0x0e,0x6a,0x92,0x89,0xdf,0xc2,0xe2,0x0d,0x9c,0xa2,0xc8,0x00,0x67};
+static const u8 prior_google_webkit_packed_sha[32]={0xeb,0x12,0xf1,0xb1,0xdf,0xb7,0xfd,0x40,0xfd,0x99,0x39,0x37,0x84,0xd9,0x94,0xde,0xe0,0x57,0xf7,0x74,0x41,0xd7,0x37,0x7a,0x99,0xf7,0x2b,0x90,0x5a,0xed,0x77,0x76};
+static const u8 google_target_webkit_packed_sha[32]={0x66,0x6f,0xf5,0x20,0xef,0xdd,0x04,0xce,0xa3,0x22,0x3f,0x88,0xda,0x3e,0x9c,0x77,0x83,0xf4,0x4c,0xd1,0x4d,0xd5,0x10,0xbf,0x44,0x94,0x00,0xb9,0x13,0xb9,0x97,0xcb};
+static const u8 previous_google_webkit_raw_sha[32]={0x4b,0x12,0x1a,0x74,0x1b,0x2e,0xdf,0x4e,0x87,0xd4,0x37,0x01,0x98,0xab,0x2c,0xa9,0xdb,0xd5,0x31,0xb7,0x22,0x5c,0xf6,0x6d,0x49,0x94,0x9a,0x38,0x2e,0x47,0xae,0xc2};
+static const u8 previous_pr3_webkit_raw_sha[32]={0xdc,0x5f,0x73,0xd8,0xaa,0x83,0x9a,0xa8,0x27,0x46,0x51,0x29,0x0c,0xbc,0xbc,0xc7,0x67,0x21,0x40,0x11,0xf7,0x32,0xb4,0x3a,0xcc,0x2a,0xa1,0x17,0xbf,0x70,0x08,0x41};
+static const u8 prior_google_webkit_raw_sha[32]={0x54,0x78,0x77,0x86,0x8a,0x7d,0xc9,0xa4,0xd9,0xae,0x4a,0xf1,0x3e,0xe8,0x63,0x34,0x1a,0x11,0x5a,0xb6,0x4e,0xcf,0x16,0xff,0x3f,0x46,0xf1,0x6f,0xdc,0x6b,0x9d,0x83};
+static const u8 google_target_webkit_raw_sha[32]={0xf3,0x26,0xeb,0xe0,0xb8,0xb7,0x6a,0x93,0xf3,0xfa,0xa5,0x8f,0x84,0x0c,0x4a,0x90,0x25,0x46,0xba,0x72,0xe3,0x2d,0xab,0xc1,0x68,0xda,0xb2,0x67,0xb3,0x6c,0x0a,0x3c};
+static const u8 public_cro_sha[32]={0xea,0x80,0xe6,0x8d,0x35,0xa6,0x69,0xd3,0xbc,0x44,0xfe,0xe6,0xf8,0x8d,0x4a,0x1c,0xb9,0xc5,0x52,0x48,0xaa,0x81,0xc2,0xb1,0xd1,0x12,0x5d,0x8a,0x1f,0xa1,0x7b,0x4a};
+static const u8 public_jpn_code_sha[32]={0x48,0xb5,0xfa,0x57,0x03,0x86,0xdc,0xa9,0x66,0xc8,0xff,0xe7,0x08,0x54,0xf2,0x3b,0x9c,0x8c,0xeb,0x45,0xfc,0xcd,0x3f,0xde,0x63,0xf4,0x18,0x6c,0xe1,0x8b,0xb8,0x59};
+static const u8 previous_google_code_sha[2][32]={
+    {0x72,0x76,0xf8,0xe0,0xa5,0x51,0xd7,0x94,0xc6,0xb1,0xbb,0x2c,0x17,0x60,0x00,0xee,0x5e,0xe8,0x60,0x1f,0xce,0x8c,0x68,0x56,0x17,0xa8,0x3e,0x5f,0x59,0x22,0x5a,0xab},
+    {0x73,0xc7,0xea,0xd4,0x30,0x4e,0xa4,0xe4,0xcd,0xd5,0xe7,0x5f,0xfa,0x0b,0xf7,0x92,0xc4,0xbe,0x19,0xbd,0x6e,0x08,0x8f,0x69,0x60,0x25,0xf2,0x33,0x50,0x6d,0xd2,0x14},
+};
+static const u8 previous_google_crr_sha[32]={0xf8,0x81,0x63,0xf4,0x55,0xaa,0xcb,0x8b,0x6a,0xfb,0x83,0x42,0xca,0x10,0xb8,0x13,0x6a,0x57,0x5d,0x88,0xeb,0x6d,0x89,0xd3,0xda,0xb7,0xc2,0xb6,0x28,0x82,0xd9,0xe1};
+static const u8 prior_pr3_crr_sha[32]={0x30,0x76,0x1e,0xf2,0xcb,0x01,0x4d,0x79,0x06,0x22,0xbb,0xfa,0x83,0x80,0x7d,0x76,0xc3,0x9c,0xd3,0x05,0x0e,0x7f,0x9c,0x4f,0xd5,0x69,0x3f,0xf2,0xdb,0x90,0x32,0xb1};
+static const u8 prior_google_crr_sha[32]={0x4c,0x9d,0x9c,0x14,0xcb,0x08,0xfd,0x29,0xca,0xb4,0x65,0xf9,0x4a,0xba,0x85,0xfe,0x2e,0x8d,0x6c,0xd8,0xda,0x26,0xbb,0xdd,0x4c,0x6a,0x19,0x76,0x12,0xb8,0xa5,0x9f};
+static const u8 google_crr_sha[32]={0x62,0xd6,0x24,0x28,0x1e,0x6a,0xd2,0x8f,0x9a,0x66,0xbe,0x66,0xd1,0x95,0xf1,0xbd,0x99,0xc6,0x17,0x0d,0xb6,0xd7,0x37,0x22,0x9e,0xa9,0x3c,0xa8,0x09,0x88,0x8b,0xef};
 
 static int read_file(const char *path, u8 **data, size_t *size) {
     FILE *f=fopen(path,"rb"); if (!f) return -1;
@@ -137,10 +151,13 @@ static int write_if_changed(const char *path,const void *data,size_t size) {
 }
 
 static bool hash_is(const void *data,size_t size,const u8 wanted[32]) { u8 got[32]; sha256_buffer(data,size,got); return memcmp(got,wanted,32)==0; }
+static u32 read_le32(const u8 *p);
+
 static bool legacy_cro(const void *data,size_t size) {
     u8 got[32]; sha256_buffer(data,size,got);
     return !memcmp(got,legacy_target_raw_sha,32) || !memcmp(got,previous_target_raw_sha,32) ||
-           !memcmp(got,certfast_target_raw_sha,32) || !memcmp(got,ecdhfast_target_raw_sha,32);
+           !memcmp(got,certfast_target_raw_sha,32) || !memcmp(got,ecdhfast_target_raw_sha,32) ||
+           !memcmp(got,public_cro_sha,32);
 }
 
 static void title_paths(u64 title, char out[FILE_COUNT][192]) {
@@ -149,6 +166,7 @@ static void title_paths(u64 title, char out[FILE_COUNT][192]) {
     snprintf(out[FILE_CRO],192,"%s/romfs/os2.cro.lex",base);
     snprintf(out[FILE_CRR],192,"%s/romfs/.crr/tlsfix.crr",base);
     snprintf(out[FILE_ROOTS],192,"%s/romfs/browser/rootca.pem",base);
+    snprintf(out[FILE_WEBKIT],192,"%s/romfs/webkit.cro.lex",base);
 }
 
 static bool file_matches(const char *path,const u8 wanted[32]) {
@@ -181,7 +199,9 @@ static bool crr_structure_matches(const u8 *data,size_t size,const u8 first_iden
 static bool crr_matches(const char *path) {
     u8 *data=NULL; size_t size=0;
     bool ok=read_file(path,&data,&size)==0 &&
-            (hash_is(data,size,target_crr_sha) || crr_structure_matches(data,size,target_crr_identity));
+            (hash_is(data,size,target_crr_sha) || hash_is(data,size,google_crr_sha) || hash_is(data,size,prior_google_crr_sha) || hash_is(data,size,prior_pr3_crr_sha) ||
+             hash_is(data,size,previous_google_crr_sha) ||
+             crr_structure_matches(data,size,target_crr_identity));
     free(data); return ok;
 }
 
@@ -206,10 +226,27 @@ static bool cro_matches(const char *path) {
     free(packed); free(raw); return ok;
 }
 
+static bool google_webkit_matches(const char *path) {
+    u8 *packed=NULL,*raw=NULL; size_t packed_n=0,raw_n=0; bool ok=false;
+    if (read_file(path,&packed,&packed_n)==0) {
+        ok=hash_is(packed,packed_n,google_target_webkit_packed_sha) || hash_is(packed,packed_n,prior_google_webkit_packed_sha) ||
+           hash_is(packed,packed_n,previous_google_webkit_packed_sha) || hash_is(packed,packed_n,google_webkit_sha);
+        if (!ok && lz11_decompress(packed,packed_n,&raw,&raw_n)==0)
+            ok=hash_is(raw,raw_n,google_target_webkit_raw_sha) || hash_is(raw,raw_n,prior_google_webkit_raw_sha) || hash_is(raw,raw_n,previous_pr3_webkit_raw_sha) ||
+               hash_is(raw,raw_n,previous_google_webkit_raw_sha);
+    }
+    free(packed); free(raw); return ok;
+}
+
 static int load_asset(const char *name,u8 **data,size_t *size) { char p[160]; snprintf(p,sizeof(p),"romfs:/assets/%s",name); return read_file(p,data,size); }
 
 static bool installed_file_is_ours(unsigned item,unsigned region,const char *path) {
     if (!file_exists(path)) return true;
+    if (item==FILE_WEBKIT) return region==0 && google_webkit_matches(path);
+    if (item==FILE_CODE && region==0 &&
+        (file_matches(path,public_jpn_code_sha) ||
+         file_matches(path,previous_google_code_sha[0]) ||
+         file_matches(path,previous_google_code_sha[1]))) return true;
     if (item==FILE_CRO) return cro_matches(path);
     if (item==FILE_CRR) return crr_matches(path);
     if (item==FILE_ROOTS) return roots_file_matches(region,path);
@@ -219,25 +256,15 @@ static bool installed_file_is_ours(unsigned item,unsigned region,const char *pat
     free(expected); free(actual); return ok;
 }
 
-enum { ART_CODE_IPS, ART_CODE_BIN, ART_CRO, ART_CRR, ART_ROOTS };
+enum { ART_CODE_IPS, ART_CODE_BIN, ART_CRO, ART_CRR, ART_ROOTS, ART_WEBKIT };
 typedef struct { const char *relative; unsigned kind; } PatchArtifact;
 static const PatchArtifact patch_artifacts[]={
     {"code.ips",ART_CODE_IPS}, {"code.bin",ART_CODE_BIN},
     {"romfs/os2.cro.lex",ART_CRO}, {"romfs/oss.cro.lex",ART_CRO},
     {"romfs/.crr/tlsfix.crr",ART_CRR}, {"romfs/.crr/static.crr",ART_CRR},
     {"romfs/rootca.pem",ART_ROOTS}, {"romfs/browser/rootca.pem",ART_ROOTS},
+    {"romfs/webkit.cro.lex",ART_WEBKIT},
 };
-
-static bool patch_artifact_is_ours(unsigned region,unsigned kind,const char *path) {
-    if (kind==ART_CODE_BIN) return file_matches(path,legacy_code_sha[region]);
-    if (kind==ART_CRO) return cro_matches(path);
-    if (kind==ART_CRR) return crr_matches(path);
-    if (kind==ART_ROOTS) return roots_file_matches(region,path);
-    char asset[64]; snprintf(asset,sizeof(asset),"%s/code.ips",region==2?"EUR":regions[region].name);
-    u8 *expected=NULL,*actual=NULL; size_t expected_n=0,actual_n=0;
-    bool ok=load_asset(asset,&expected,&expected_n)==0 && read_file(path,&actual,&actual_n)==0 && expected_n==actual_n && !memcmp(expected,actual,actual_n);
-    free(expected); free(actual); return ok;
-}
 
 static void artifact_path(u64 title,const PatchArtifact *artifact,char out[192]) {
     snprintf(out,192,"sdmc:/luma/titles/%016llX/%s",(unsigned long long)title,artifact->relative);
@@ -309,7 +336,6 @@ static int prepare_state(unsigned region,const char paths[FILE_COUNT][192],State
         if (read_file(STATE_PATH,&raw,&size) || size!=sizeof(*state)) { free(raw); return -1; }
         memcpy(state,raw,sizeof(*state)); free(raw);
         if (memcmp(state->magic,"SKS1",4) || state->version!=2 || state->title!=regions[region].base_title) return -1;
-        for (unsigned i=0;i<FILE_COUNT;i++) if (!installed_file_is_ours(i,region,paths[i])) return -1;
         return 0;
     }
     memcpy(state->magic,"SKS1",4); state->version=2; state->title=regions[region].base_title; state->region=region; state->backup_mask=0;
@@ -343,10 +369,14 @@ static int retain_imported_roots(unsigned region,u8 **bundle,size_t *size) {
     int rc=update_roots_merge(selected,selected_size,bases,bundle,size); free(selected); return rc;
 }
 
+static unsigned selected_google_mode=1;
+
 static int install_patch(unsigned region) {
+    const GoogleMode *mode=&google_modes[selected_google_mode];
     printf("\nRegion: %s\nReading official browser files...\n",regions[region].name);
-    u8 *packed=NULL,*source=NULL,*delta=NULL,*target=NULL,*stock_roots=NULL,*suffix=NULL,*stock_crr=NULL,*target_crr=NULL,*code=NULL;
-    size_t packed_n=0,source_n=0,delta_n=0,target_n=0,roots_n=0,suffix_n=0,stock_crr_n=0,target_crr_n=0,code_n=0;
+    u8 *packed=NULL,*source=NULL,*delta=NULL,*target=NULL,*stock_roots=NULL,*suffix=NULL,*stock_crr=NULL,*target_crr=NULL,*code=NULL,*google_crr=NULL,*google_delta=NULL,*google_stock_packed=NULL,*google_target_packed=NULL;
+    size_t packed_n=0,source_n=0,delta_n=0,target_n=0,roots_n=0,suffix_n=0,stock_crr_n=0,target_crr_n=0,code_n=0,google_crr_n=0,google_delta_n=0,google_stock_packed_n=0,google_target_packed_n=0;
+    char webkit_temp[224]={0};
     int rc=-1; char asset[64];
     if (read_browser_file("oss.cro.lex",&packed,&packed_n) || lz11_decompress(packed,packed_n,&source,&source_n)) { printf("Unsupported oss.cro.lex.\n"); goto done; }
     free(packed); packed=NULL;
@@ -355,7 +385,13 @@ static int install_patch(unsigned region) {
         memcpy(target,source,source_n); target_n=source_n;
     } else if (hash_is(source,source_n,source_raw_sha)) {
         if (load_asset("oss.delta",&delta,&delta_n) || delta_apply(delta,delta_n,source,source_n,&target,&target_n) || !hash_is(target,target_n,target_raw_sha)) { printf("CRO delta validation failed.\n"); goto done; }
+    } else if (hash_is(source,source_n,public_cro_sha)) {
+        if (load_asset("oss-public-to-bounded.delta",&delta,&delta_n) ||
+            delta_apply(delta,delta_n,source,source_n,&target,&target_n) ||
+            !hash_is(target,target_n,target_raw_sha)) { printf("Existing CRO update failed.\n"); goto done; }
     } else { printf("Unsupported oss.cro.lex.\n"); goto done; }
+    free(source); source=NULL;
+    free(delta); delta=NULL;
     if (read_browser_file("browser/rootca.pem",&stock_roots,&roots_n)) { printf("Unsupported rootca.pem.\n"); goto done; }
     if (hash_is(stock_roots,roots_n,stock_root_sha)) {
         if (load_asset("rootca.append",&suffix,&suffix_n)) goto done;
@@ -379,6 +415,33 @@ static int install_patch(unsigned region) {
     }
     snprintf(asset,sizeof(asset),"%s/code.ips",region==2?"EUR":regions[region].name);
     if (load_asset(asset,&code,&code_n)) goto done;
+    if (region==0) {
+        printf("Reading official WebKit...\n");
+        int webkit_rc=read_browser_file("webkit.cro.lex",&google_stock_packed,&google_stock_packed_n);
+        if (webkit_rc) { printf("WebKit read failed: %d (%s, %08lX)\n",webkit_rc,pxi_romfs_stage(),(unsigned long)pxi_romfs_last_result()); goto done; }
+        if (!hash_is(google_stock_packed,google_stock_packed_n,google_stock_webkit_packed_sha)) { printf("Unsupported WebKit; packed=%lu\n",(unsigned long)google_stock_packed_n); goto done; }
+        if (load_asset(mode->delta_asset,&google_delta,&google_delta_n) ||
+            delta_apply(google_delta,google_delta_n,google_stock_packed,google_stock_packed_n,&google_target_packed,&google_target_packed_n) ||
+            !hash_is(google_target_packed,google_target_packed_n,mode->packed_sha)) { printf("Search packed delta validation failed.\n"); goto done; }
+        free(google_stock_packed); google_stock_packed=NULL;
+        free(google_delta); google_delta=NULL;
+        if (make_title_dirs(regions[region].base_title)) { printf("WebKit output directory failed.\n"); goto done; }
+        char webkit_path[192]; snprintf(webkit_path,sizeof(webkit_path),"sdmc:/luma/titles/%016llX/romfs/webkit.cro.lex",(unsigned long long)regions[region].base_title);
+        snprintf(webkit_temp,sizeof(webkit_temp),"%s.tmp",webkit_path);
+        printf("Writing Search WebKit...\n");
+        FILE *webkit_out=fopen(webkit_temp,"wb");
+        if (!webkit_out) { printf("WebKit output open failed.\n"); goto done; }
+        bool webkit_ok=fwrite(google_target_packed,1,google_target_packed_n,webkit_out)==google_target_packed_n && fflush(webkit_out)==0;
+        if (fclose(webkit_out)) webkit_ok=false;
+        if (!webkit_ok) { printf("WebKit output write failed.\n"); goto done; }
+        free(google_target_packed); google_target_packed=NULL;
+        if (load_asset(mode->crr_asset,&google_crr,&google_crr_n)) { printf("Search CRR asset missing.\n"); goto done; }
+        if (google_crr_n!=target_crr_n || !hash_is(google_crr,google_crr_n,mode->crr_sha)) { printf("Search CRR validation failed.\n"); goto done; }
+        /* Preserve the CRR generated from this console; change only WebKit's identity. */
+        if (memcmp(google_crr,target_crr,0x3a0) ||
+            memcmp(google_crr+0x3c0,target_crr+0x3c0,target_crr_n-0x3c0)) { printf("Search CRR identity mismatch.\n"); goto done; }
+        memcpy(target_crr+0x3a0,google_crr+0x3a0,32);
+    }
 
     char paths[FILE_COUNT][192]; title_paths(regions[region].base_title,paths); State state;
     if (make_title_dirs(regions[region].base_title) || prepare_state(region,paths,&state)) { printf("Could not create a safe backup state.\n"); goto done; }
@@ -388,6 +451,11 @@ static int install_patch(unsigned region) {
         write_if_changed(paths[FILE_CRR],target_crr,target_crr_n) ||
         write_if_changed(paths[FILE_ROOTS],stock_roots,roots_n) ||
         write_if_changed(paths[FILE_CRO],packed,packed_n)) goto write_fail;
+    if (region==0) {
+        if (remove(paths[FILE_WEBKIT]) && errno!=ENOENT) goto write_fail;
+        if (rename(webkit_temp,paths[FILE_WEBKIT])) goto write_fail;
+        webkit_temp[0]=0;
+    }
     if (detected_active_patch) {
         char registry[160]; u8 hashes[64]; roots_hash_path(region,registry);
         sha256_buffer(stock_roots,roots_n,hashes); memcpy(hashes+32,hashes,32);
@@ -400,21 +468,14 @@ static int install_patch(unsigned region) {
     printf("\x1b[32mInstall complete.\x1b[0m\nEnable Luma game patching, then launch the browser.\n"); rc=0; goto done;
 write_fail: printf("Write failed. Any displaced files remain in the backup directory.\n");
 done:
-    free(packed); free(source); free(delta); free(target); free(stock_roots); free(suffix); free(stock_crr); free(target_crr); free(code); return rc;
+    if (webkit_temp[0]) remove(webkit_temp);
+    free(packed); free(source); free(delta); free(target); free(stock_roots); free(suffix); free(stock_crr); free(target_crr); free(code); free(google_crr); free(google_delta); free(google_stock_packed); free(google_target_packed); return rc;
 }
 
-static bool known_patch_at_title(unsigned region,u64 title) {
+static int remove_patch_at_title(u64 title) {
     for (unsigned i=0;i<sizeof(patch_artifacts)/sizeof(patch_artifacts[0]);i++) {
         char path[192]; artifact_path(title,&patch_artifacts[i],path);
-        if (file_exists(path) && !patch_artifact_is_ours(region,patch_artifacts[i].kind,path)) return false;
-    }
-    return true;
-}
-
-static int remove_known_patch_at_title(unsigned region,u64 title) {
-    for (unsigned i=0;i<sizeof(patch_artifacts)/sizeof(patch_artifacts[0]);i++) {
-        char path[192]; artifact_path(title,&patch_artifacts[i],path);
-        if (file_exists(path) && patch_artifact_is_ours(region,patch_artifacts[i].kind,path) && remove(path)) {
+        if (file_exists(path) && remove(path)) {
             printf("Could not remove: %s\nError: %d\n",path,errno); return -1;
         }
     }
@@ -423,12 +484,7 @@ static int remove_known_patch_at_title(unsigned region,u64 title) {
 
 static int remove_active_patch(unsigned region) {
     const u64 titles[]={regions[region].base_title,regions[region].update_title};
-    for (unsigned i=0;i<sizeof(titles)/sizeof(titles[0]);i++)
-        if (!known_patch_at_title(region,titles[i])) {
-            printf("Patch files differ; removal stopped.\n");
-            return -1;
-        }
-    for (unsigned i=0;i<sizeof(titles)/sizeof(titles[0]);i++) if (remove_known_patch_at_title(region,titles[i])) return -1;
+    for (unsigned i=0;i<sizeof(titles)/sizeof(titles[0]);i++) if (remove_patch_at_title(titles[i])) return -1;
     char registry[160]; roots_hash_path(region,registry); remove(registry);
     bool backups=false;
     for (unsigned i=0;i<FILE_COUNT;i++) {
@@ -588,7 +644,7 @@ static bool patch_files_active(unsigned region) {
     for (unsigned t=0;t<sizeof(titles)/sizeof(titles[0]);t++) {
         for (unsigned i=0;i<sizeof(patch_artifacts)/sizeof(patch_artifacts[0]);i++) {
             char path[192]; artifact_path(titles[t],&patch_artifacts[i],path);
-            if (file_exists(path) && patch_artifact_is_ours(region,patch_artifacts[i].kind,path)) return true;
+            if (file_exists(path)) return true;
         }
     }
     return false;
@@ -609,7 +665,6 @@ static int update_browser_patch(unsigned region) {
     const u64 titles[]={regions[region].base_title,regions[region].update_title};
     char aliases[16][192]; u8 digests[16][32]; unsigned count=0;
     for (unsigned t=0;t<2;t++) {
-        if (!known_patch_at_title(region,titles[t])) { printf("Unknown patch files; update stopped.\n"); return -1; }
         for (unsigned i=0;i<sizeof(patch_artifacts)/sizeof(patch_artifacts[0]);i++) {
             char path[192]; artifact_path(titles[t],&patch_artifacts[i],path);
             if (!file_exists(path)) continue;
@@ -633,6 +688,40 @@ static int update_browser_patch(unsigned region) {
 static void wait_for_menu(void) {
     printf("\nB  Return to menu\n");
     while (aptMainLoop()) { hidScanInput(); if (hidKeysDown()&KEY_B) return; gspWaitForVBlank(); }
+}
+
+static int installed_google_mode(unsigned region) {
+    char paths[FILE_COUNT][192]; title_paths(regions[region].base_title,paths);
+    FILE *file=fopen(paths[FILE_WEBKIT],"rb");
+    if (!file) return errno==ENOENT ? 0 : -1;
+    u8 prefix[128],digest[32]; size_t size=fread(prefix,1,sizeof(prefix),file); fclose(file);
+    if (size!=sizeof(prefix)) return -1;
+    sha256_buffer(prefix,sizeof(prefix),digest);
+    for (unsigned i=0;i<sizeof(google_mode_prefixes)/sizeof(google_mode_prefixes[0]);i++)
+        if (!memcmp(digest,google_mode_prefixes[i].prefix_sha,32)) return (int)google_mode_prefixes[i].mode;
+    return -1;
+}
+
+static bool choose_google_mode(void) {
+    unsigned choice=1; bool redraw=true;
+    while (aptMainLoop()) {
+        if (redraw) {
+            printf("\x1b[2J\x1b[1;1HGoogleFix settings\n\n");
+            for (unsigned i=0;i<3;i++) printf("%c %s\n",choice==i?'>':' ',google_modes[i].label);
+            printf("\nCookies are kept when switching.\nWait for login pages to finish loading.\n\n");
+            if (choice==0) printf("GoogleFix is disabled.\n");
+            else if (choice==1) printf("Recommended: GoogleFix on Google pages.\nAccounts pages are excluded.\n");
+            else printf("GoogleFix also runs on accounts pages.\nLogin may be refused; retry if needed.\nAfter one successful login, switch to\nAccounts excluded or GoogleFix off.\n");
+            printf("\nUP/DOWN  Select\nA  Apply setting\nB  Cancel\n"); redraw=false;
+        }
+        hidScanInput(); u32 down=hidKeysDown();
+        if (down&KEY_B) return false;
+        if (down&KEY_UP) { choice=(choice+2)%3; redraw=true; }
+        else if (down&KEY_DOWN) { choice=(choice+1)%3; redraw=true; }
+        else if (down&KEY_A) { selected_google_mode=choice; return true; }
+        gspWaitForVBlank(); gfxFlushBuffers(); gfxSwapBuffers();
+    }
+    return false;
 }
 
 int main(int argc,char **argv) {
@@ -669,6 +758,7 @@ int main(int argc,char **argv) {
         printf("\x1b[2J\x1b[1;1HSKATER+ Patcher\nBuild: %s\n\nRegion: %s\n",PATCHER_BUILD,regions[region].name);
         if (last_status) printf("%s\n",last_status);
         printf(detected_active_patch ? "Patch files detected.\n\n" : "Patch not installed.\n\n");
+        if (region==0) { int mode=installed_google_mode((unsigned)region); printf("GoogleFix: %s\n",mode>=0?google_modes[mode].label:"Unknown"); }
         printf("Updates: %s\n\n",updater_status());
         printf("A  Install/update browser patch\n");
         if (detected_active_patch) {
@@ -681,6 +771,7 @@ int main(int argc,char **argv) {
             hidScanInput(); u32 down=hidKeysDown();
             if (down&(KEY_B|KEY_START)) { exit_menu=true; break; }
             if (down&KEY_A) {
+                if (region==0 && !choose_google_mode()) { refresh=true; continue; }
                 int rc=detected_active_patch ? update_browser_patch((unsigned)region) : install_patch((unsigned)region);
                 last_status=rc ? "Install/update failed." : "Install/update complete.";
                 if (!rc) { if (!envIsHomebrew()) maybe_self_delete(); }

@@ -69,3 +69,14 @@ CIは`--elf-only`を使うため、ブラウザーダンプは不要です。
 更新機能はcurl 8.4以降とMbed TLSを使います。更新用CA一覧は、固定したMozilla一覧から8件を選んだものを登録しています。`python scripts/build_updater_ca.py`で再生成できます。`package_releases.py`はCIA・3DSXと、それぞれのサイズ・SHA-256を記録した更新用`update.txt`を生成します。CIA・3DSX・更新情報は、同じバージョンの組み合わせで使います。
 
 パッケージ作成時はCIAのチケットとTMDの版を検査します。古いProject_CTR makeromでは`VER_MAJOR`・`VER_MINOR`の名前が衝突します。検査に失敗する場合はmakeromのソースディレクトリで`scripts/makerom-version.patch`を適用し、ツールを再ビルドしてください。版の検査は省略しないでください。
+
+## GoogleFixの設定と検索転送
+
+対応する標準の`webkit.cro`と`webkit.cro.lex`を、`JPN.code.bin`・`oss.cro`・`static.crr`とともに`input/`へ置きます。TLSアセット生成後、次を実行します。
+
+```text
+python scripts/build_search_redirect.py
+python scripts/build_google_modes.py
+```
+
+最初のスクリプトはios7liteとHOME保護を生成します。次のスクリプトは`payload/googlefix-modes/`から3設定のWebKit・CRRを生成し、ハッシュを検証して`patcher/romfs/assets/`へ圧縮WebKit差分を出力します。ARMコンパイラーをPATHへ追加して実行し、アセット生成後にパッチャーを再ビルドしてください。

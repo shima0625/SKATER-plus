@@ -12,8 +12,8 @@ ROMFS       := romfs
 APP_TITLE   := SKATER+ Patcher
 APP_DESCRIPTION := Install or remove the SKATER+ browser patch
 APP_AUTHOR  := shima0625
-# CIA title version: (major << 10) | (minor << 4) | micro = 0.1.1.
-APP_TITLE_VERSION := 17
+# CIA title version: (major << 10) | (minor << 4) | micro = 0.2.0.
+APP_TITLE_VERSION := 32
 
 ARCH        := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 CFLAGS      := -g -Wall -Wextra -Werror -O2 -mword-relocations -ffunction-sections $(ARCH)
