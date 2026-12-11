@@ -88,4 +88,4 @@ python scripts/build_search_redirect.py
 python scripts/build_google_modes.py
 ```
 
-The first script generates ios7lite and the HOME guard. The second builds the three pinned WebKit/CRR settings from `payload/googlefix-modes/`, verifies their hashes, and writes compressed WebKit deltas to `patcher/romfs/assets/`. Add the ARM compiler to PATH before running these scripts. Rebuild the patcher after regenerating assets.
+The first script generates ios7lite and the HOME guard. The second builds the six pinned GoogleFix/redirect combinations from `payload/googlefix-modes/`, verifies their hashes, and writes compressed WebKit deltas to `patcher/romfs/assets/`. Add the ARM compiler to PATH before running these scripts. Rebuild the patcher after regenerating assets.

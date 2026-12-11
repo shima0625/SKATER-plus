@@ -420,9 +420,17 @@ static int install_patch(unsigned region) {
         int webkit_rc=read_browser_file("webkit.cro.lex",&google_stock_packed,&google_stock_packed_n);
         if (webkit_rc) { printf("WebKit read failed: %d (%s, %08lX)\n",webkit_rc,pxi_romfs_stage(),(unsigned long)pxi_romfs_last_result()); goto done; }
         if (!hash_is(google_stock_packed,google_stock_packed_n,google_stock_webkit_packed_sha)) { printf("Unsupported WebKit; packed=%lu\n",(unsigned long)google_stock_packed_n); goto done; }
-        if (load_asset(mode->delta_asset,&google_delta,&google_delta_n) ||
+        if (load_asset(google_modes[0].delta_asset,&google_delta,&google_delta_n) ||
             delta_apply(google_delta,google_delta_n,google_stock_packed,google_stock_packed_n,&google_target_packed,&google_target_packed_n) ||
-            !hash_is(google_target_packed,google_target_packed_n,mode->packed_sha)) { printf("Search packed delta validation failed.\n"); goto done; }
+            !hash_is(google_target_packed,google_target_packed_n,google_modes[0].packed_sha)) { printf("Base WebKit delta validation failed.\n"); goto done; }
+        if (selected_google_mode!=0) {
+            free(google_stock_packed); google_stock_packed=google_target_packed; google_stock_packed_n=google_target_packed_n;
+            google_target_packed=NULL; google_target_packed_n=0;
+            free(google_delta); google_delta=NULL;
+            if (load_asset(mode->delta_asset,&google_delta,&google_delta_n) ||
+                delta_apply(google_delta,google_delta_n,google_stock_packed,google_stock_packed_n,&google_target_packed,&google_target_packed_n) ||
+                !hash_is(google_target_packed,google_target_packed_n,mode->packed_sha)) { printf("Mode WebKit delta validation failed.\n"); goto done; }
+        }
         free(google_stock_packed); google_stock_packed=NULL;
         free(google_delta); google_delta=NULL;
         if (make_title_dirs(regions[region].base_title)) { printf("WebKit output directory failed.\n"); goto done; }
@@ -614,6 +622,7 @@ static void remove_extra_roots(unsigned region) {
             }
             printf("\x1b[2J\x1b[1;1HImported certificate %u / %u\n\n%.180s\n\nSHA-256 (DER):\n",selected+1,count,subject);
             for (unsigned i=0;i<32;i++) printf("%02X%s",fingerprint[i],i%16==15?"\n":":");
+            printf("\nNeeded for Google-site search using\nGoogleFix cookies; otherwise use OFF.\n");
             printf("\nUP/DOWN  Select certificate\nA  Remove this certificate\nB or START  Cancel\n");
             redraw=false;
         }
@@ -693,7 +702,7 @@ static void wait_for_menu(void) {
 static int installed_google_mode(unsigned region) {
     char paths[FILE_COUNT][192]; title_paths(regions[region].base_title,paths);
     FILE *file=fopen(paths[FILE_WEBKIT],"rb");
-    if (!file) return errno==ENOENT ? 0 : -1;
+    if (!file) return errno==ENOENT ? 3 : -1;
     u8 prefix[128],digest[32]; size_t size=fread(prefix,1,sizeof(prefix),file); fclose(file);
     if (size!=sizeof(prefix)) return -1;
     sha256_buffer(prefix,sizeof(prefix),digest);
@@ -703,22 +712,28 @@ static int installed_google_mode(unsigned region) {
 }
 
 static bool choose_google_mode(void) {
-    unsigned choice=1; bool redraw=true;
+    unsigned choice=1; bool redirect=true,redraw=true;
+    char paths[FILE_COUNT][192]; title_paths(regions[0].base_title,paths);
+    int installed=installed_google_mode(0);
+    if (file_exists(paths[FILE_WEBKIT]) && installed>=0) { choice=(unsigned)installed%3; redirect=installed<3; }
     while (aptMainLoop()) {
         if (redraw) {
             printf("\x1b[2J\x1b[1;1HGoogleFix settings\n\n");
             for (unsigned i=0;i<3;i++) printf("%c %s\n",choice==i?'>':' ',google_modes[i].label);
-            printf("\nCookies are kept when switching.\nWait for login pages to finish loading.\n\n");
+            printf("\nSearch redirect: %s (X to toggle)\n",redirect?"ON":"OFF");
+            printf("\nWait for login pages to finish loading.\n\n");
             if (choice==0) printf("GoogleFix is disabled.\n");
             else if (choice==1) printf("Recommended: GoogleFix on Google pages.\nAccounts pages are excluded.\n");
             else printf("GoogleFix also runs on accounts pages.\nLogin may be refused; retry if needed.\nAfter one successful login, switch to\nAccounts excluded or GoogleFix off.\n");
+            printf("\nNeeded for Google-site search using\nGoogleFix cookies; otherwise use OFF.\n");
             printf("\nUP/DOWN  Select\nA  Apply setting\nB  Cancel\n"); redraw=false;
         }
         hidScanInput(); u32 down=hidKeysDown();
         if (down&KEY_B) return false;
         if (down&KEY_UP) { choice=(choice+2)%3; redraw=true; }
         else if (down&KEY_DOWN) { choice=(choice+1)%3; redraw=true; }
-        else if (down&KEY_A) { selected_google_mode=choice; return true; }
+        else if (down&KEY_X) { redirect=!redirect; redraw=true; }
+        else if (down&KEY_A) { selected_google_mode=choice+(redirect?0:3); return true; }
         gspWaitForVBlank(); gfxFlushBuffers(); gfxSwapBuffers();
     }
     return false;
@@ -758,7 +773,7 @@ int main(int argc,char **argv) {
         printf("\x1b[2J\x1b[1;1HSKATER+ Patcher\nBuild: %s\n\nRegion: %s\n",PATCHER_BUILD,regions[region].name);
         if (last_status) printf("%s\n",last_status);
         printf(detected_active_patch ? "Patch files detected.\n\n" : "Patch not installed.\n\n");
-        if (region==0) { int mode=installed_google_mode((unsigned)region); printf("GoogleFix: %s\n",mode>=0?google_modes[mode].label:"Unknown"); }
+        if (region==0) { int mode=installed_google_mode((unsigned)region); printf("GoogleFix: %s\n",mode>=0?google_modes[mode].label:"Unknown"); printf("Search redirect: %s\n",mode<0?"Unknown":mode<3?"ON":"OFF"); }
         printf("Updates: %s\n\n",updater_status());
         printf("A  Install/update browser patch\n");
         if (detected_active_patch) {

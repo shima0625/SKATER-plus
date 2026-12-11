@@ -15,9 +15,9 @@ from build_runtime_assets import make_delta
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'build/search-redirect-release'
 ASSETS = ROOT / 'patcher/romfs/assets'
-EXPECTED_RAW = 'f326ebe0b8b76a93f3faa58f840c4a902546ba72e32dabc168dab267b36c0a3c'
+EXPECTED_RAW = 'cd37402740d66a5797f6c3adee5f59bce3a1e6deb887f2ff831e1d01e9e227b9'
 EXPECTED_CODE = '4b0ae5bbf4c3d5d7e6869ddbc479bf1c950f3a594c8261efda910a1c4fe588d8'
-EXPECTED_CRR = '62d624281e6ad28f9a66be66d195f1bd99c6170db6d737229ea93ca809888bef'
+EXPECTED_CRR = 'd41763d20ae5e792215fb1cd394215eef3bc5dfd2636b509fc261b397e9a0540'
 
 def sha(b): return hashlib.sha256(b).hexdigest()
 
@@ -59,7 +59,6 @@ def main():
         assert count == 1
     source = source.replace('googlefix-webkit-packed.delta','search-webkit-packed.delta')
     source = source.replace('search-tlsfix.crr','search-tlsfix.crr')
-    source = source.replace('GoogleFix ', 'Search ')
     main_path.write_text(source, encoding='utf-8', newline='\n')
     result = {'code_sha256':EXPECTED_CODE,'webkit_raw_sha256':EXPECTED_RAW,
               'webkit_packed_sha256':hashes['google_target_webkit_packed_sha'],

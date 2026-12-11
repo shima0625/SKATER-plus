@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the three pinned GoogleFix modes from user-owned browser inputs."""
+"""Build the six pinned GoogleFix/redirect combinations from user-owned browser inputs."""
 from pathlib import Path
 import hashlib,json,shutil,sys
 import build_search_webkit as rebuild
@@ -24,4 +24,12 @@ def main():
   assert sha(packed.OUTPUT.read_bytes())==mode['packed_sha']
   crr=bytearray((folder/'search-tlsfix.crr').read_bytes());crr[0x3a0:0x3c0]=hashlib.sha256(web[:0x80]).digest();assert sha(crr)==mode['crr_sha']
   (ROOT/('patcher/romfs/assets/google-mode-'+str(mode['mode'])+'.crr')).write_bytes(crr)
+ # Store one stock-to-base delta, then small base-to-mode deltas.
+ base=(out/manifest[0]['name']/'webkit.cro.lex').read_bytes()
+ for mode in manifest[1:]:
+  target=(out/mode['name']/'webkit.cro.lex').read_bytes()
+  (ROOT/('patcher/romfs/assets/google-mode-'+str(mode['mode'])+'.delta')).write_bytes(make_delta(base,target))
+ for name in ['search-webkit-packed.delta','search-tlsfix.crr']:
+  stale=ROOT/'patcher/romfs/assets'/name
+  if stale.exists():stale.unlink()
 if __name__=='__main__':main()

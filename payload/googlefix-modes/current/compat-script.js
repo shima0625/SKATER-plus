@@ -4,6 +4,8 @@
         if (!/^(?:www\.)?google\.(?:com|co\.jp|co\.kr|co\.uk|com\.au|de|fr|ca|it|es|com\.tw|co\.in)$/.test(host)) return;
         if (location.pathname !== '/search') return;
         var search = String(location.search);
+        // Preserve image/video/news and other search modes.
+        if (/(?:^\?|&)(?:tbm|udm)=/.test(search)) return;
         if (!/(?:^\?|&)source=hp(?:&|$)/.test(search)) return;
         var query = /(?:^\?|&)q=([^&]*)/.exec(search);
         if (!query) return;

@@ -2,8 +2,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define SKATER_VERSION "0.2.0"
-#define SKATER_TITLE_VERSION 32
+#define SKATER_VERSION "0.2.1"
+#define SKATER_TITLE_VERSION 33
 #define SKATER_UPDATE_MAX_FILE (16u * 1024u * 1024u)
 #define SKATER_UPDATE_MAX_MANIFEST 512
 

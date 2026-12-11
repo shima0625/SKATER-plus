@@ -12,9 +12,10 @@ def apply(source,patch):
  if p.value:libc.free(p)
  return rc,result
 sha=lambda b:hashlib.sha256(b).hexdigest()
-source=(ROOT/'input/webkit.cro.lex').read_bytes();rows=json.loads((ROOT/'payload/googlefix-modes/manifest.json').read_text());crrs=[]
+stock=(ROOT/'input/webkit.cro.lex').read_bytes();rc,base=apply(stock,(args.assets/'google-mode-0.delta').read_bytes());assert rc==0
+rows=json.loads((ROOT/'payload/googlefix-modes/manifest.json').read_text());crrs=[]
 for mode in rows:
- i=mode['mode'];patch=(args.assets/('google-mode-'+str(i)+'.delta')).read_bytes();rc,target=apply(source,patch);assert rc==0 and sha(target)==mode['packed_sha'];raw=decompress(target);assert sha(raw)==mode['raw_sha']
+ i=mode['mode'];source=stock if i==0 else base;patch=(args.assets/('google-mode-'+str(i)+'.delta')).read_bytes();rc,target=apply(source,patch);assert rc==0 and sha(target)==mode['packed_sha'];raw=decompress(target);assert sha(raw)==mode['raw_sha']
  script=(ROOT/'payload/googlefix-modes'/mode['name']/'compat-script.js').read_bytes();assert script in raw
  crr=(args.assets/('google-mode-'+str(i)+'.crr')).read_bytes();assert sha(crr)==mode['crr_sha'];assert crr[0x3a0:0x3c0]==hashlib.sha256(raw[:0x80]).digest();crrs.append(crr)
  for src,pat in [(source[:-1],patch),(source,patch[:-1]),(source,patch[:-1]+bytes([patch[-1]^1]))]:assert apply(src,pat)[0]!=0

@@ -23,11 +23,13 @@ SKATER+ adds TLS 1.2, root certificates, and website compatibility fixes to the 
 - iOS 7-era mobile Safari user agent and HTTPS Google search.
 - Japanese first-run setup fix, confirmed on hardware with unmodified save data.
 
-Search submitted from Google pages is redirected to the same URL format as the browser search box. Enable "Request Mobile Sites" when using Google. Wait for the login page to finish loading before selecting an account. See the [v0.2.0 release notes](RELEASE_NOTES.md).
+Search submitted from Google pages is redirected to the same URL format as the browser search box. Enable "Request Mobile Sites" when using Google. Wait for the login page to finish loading before selecting an account. See the [v0.2.1 release notes](RELEASE_NOTES.md).
 
 ## GoogleFix settings
 
-Press A in the patcher to choose a GoogleFix setting. Use UP/DOWN to select, then A to apply. The main menu shows the installed setting.
+Press A in the patcher to choose a GoogleFix setting. Use UP/DOWN to select, then A to apply. The main menu shows the installed setting. Press X in the settings screen to toggle Search redirect independently of GoogleFix. The main menu also shows the redirect state.
+
+Use Search redirect ON when searching from Google pages with cookies obtained through GoogleFix. Otherwise, choose OFF. Switching preserves cookies.
 
 | Setting | Usage |
 | --- | --- |

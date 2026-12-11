@@ -79,4 +79,4 @@ python scripts/build_search_redirect.py
 python scripts/build_google_modes.py
 ```
 
-最初のスクリプトはios7liteとHOME保護を生成します。次のスクリプトは`payload/googlefix-modes/`から3設定のWebKit・CRRを生成し、ハッシュを検証して`patcher/romfs/assets/`へ圧縮WebKit差分を出力します。ARMコンパイラーをPATHへ追加して実行し、アセット生成後にパッチャーを再ビルドしてください。
+最初のスクリプトはios7liteとHOME保護を生成します。次のスクリプトは`payload/googlefix-modes/`からGoogleFixとリダイレクトの6組合せのWebKit・CRRを生成し、ハッシュを検証して`patcher/romfs/assets/`へ圧縮WebKit差分を出力します。ARMコンパイラーをPATHへ追加して実行し、アセット生成後にパッチャーを再ビルドしてください。
